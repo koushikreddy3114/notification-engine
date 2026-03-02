@@ -1,0 +1,49 @@
+server:
+  port: 3001
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: notification-engine
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/notification_engine}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+openai:
+  api:
+    key: ${OPENAI_API_KEY:sk-mock-key}
+    url: https://api.openai.com/v1/chat/completions
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      aiService:
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        slidingWindowSize: 5
+        slidingWindowType: COUNT_BASED
+  retry:
+    instances:
+      aiService:
+        maxRetryAttempts: 3
+        waitDuration: 500ms
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
